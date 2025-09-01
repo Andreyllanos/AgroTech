@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es" class="antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgroTech Solutions — Dashboard (Entrega ADS SENA)</title>
+
+  <!-- Tailwind Play CDN (para desarrollo/entrega educativa).
+       No es recomendado para producción; para producción se usa compilación. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid para diagramas (si el profesor quiere ver los diagramas renderizados) -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad:true });</script>
+
+  <!-- Favicon: SVG simple embebido como data URL -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231F7A4C'/><path d='M30 60 L45 40 L60 60' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+
+  <meta name="description" content="Entrega del proyecto AgroTech Solutions - Dashboard IoT simulado.">
+
+  <!-- CSS local -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans leading-relaxed">
+
+  <!-- ENCABEZADO -->
+  <header class="bg-white shadow-sm sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Logo: simple -->
+        <div class="w-10 h-10 rounded-lg bg-emerald-700 flex items-center justify-center text-white font-bold">A</div>
+        <h1 class="text-xl font-semibold">AgroTech Solutions <span class="text-sm text-gray-500">— Entrega ADS SENA</span></h1>
+      </div>
+
+      <!-- Selector de rol (simulación RF6) + usuario (RF1) -->
+      <div class="flex items-center gap-3">
+        <label for="role" class="text-sm text-gray-600">Rol:</label>
+        <select id="role" class="focus-ring px-2 py-1 border rounded" aria-label="Selector de rol">
+          <option value="productor">Productor</option>
+          <option value="tecnico">Técnico</option>
+          <option value="admin" selected>Administrador</option>
+        </select>
+
+        <div id="current-user-area" class="flex items-center gap-2 ml-2 text-sm">
+          <!-- Se actualiza por JS -->
+          <span id="current-user-display" class="text-gray-600">(No autenticado)</span>
+          <button id="btn-open-auth" class="text-xs px-2 py-1 border rounded bg-white">Login / Registro</button>
+          <button id="btn-logout" class="hidden text-xs px-2 py-1 border rounded bg-white">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+    <!-- COLUMNA IZQUIERDA: NAV / SPRINTS -->
+    <aside class="lg:col-span-1 bg-white p-4 rounded shadow-sm">
+      <h2 class="font-medium text-lg mb-2">Navegación</h2>
+      <nav class="space-y-2 text-sm">
+        <a class="block p-2 rounded hover:bg-gray-50" href="#inicio">Inicio</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#dashboard">Dashboard (RF3)</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#sensores">Sensores (RF2)</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#alertas">Alertas (RF4)</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#reportes">Reportes (RF5)</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#usuarios">Usuarios (RF1)</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#insumos">Insumos (RF5)</a>
+        <a class="block p-2 rounded hover:bg-gray-50" href="#sprints">Sprints</a>
+      </nav>
+
+      <section class="mt-6">
+        <h3 class="font-semibold">Sprints del proyecto</h3>
+        <ul class="mt-2 space-y-2 text-sm">
+          <li class="bg-green-50 p-2 rounded">Sprint 1: Investigación y prototipo (2 semanas)</li>
+          <li class="bg-yellow-50 p-2 rounded">Sprint 2: Backend + DB (3 semanas)</li>
+          <li class="bg-blue-50 p-2 rounded">Sprint 3: Frontend + Dashboard (3 semanas)</li>
+        </ul>
+      </section>
+
+      <!-- PANEL: Checklist / Evidencia rápida de los 6 RF -->
+      <section class="mt-6">
+        <h3 class="font-semibold">Checklist - Evidencia RF</h3>
+        <ul id="rf-checklist" class="mt-2 text-sm space-y-1">
+          <li>RF1 — Registro/Auth: <span id="rf1-status" class="font-semibold text-sm">No verificado</span></li>
+          <li>RF2 — Administración sensores: <span id="rf2-status" class="font-semibold text-sm">No verificado</span></li>
+          <li>RF3 — Dashboard tiempo real: <span id="rf3-status" class="font-semibold text-sm">No verificado</span></li>
+          <li>RF4 — Generación alertas: <span id="rf4-status" class="font-semibold text-sm">No verificado</span></li>
+          <li>RF5 — Reportes históricos / Insumos: <span id="rf5-status" class="font-semibold text-sm">No verificado</span></li>
+          <li>RF6 — Multiusuario / Roles: <span id="rf6-status" class="font-semibold text-sm">No verificado</span></li>
+        </ul>
+      </section>
+
+    </aside>
+
+    <!-- COLUMNA CENTRAL: CONTENIDO -->
+    <section id="inicio" class="lg:col-span-3 space-y-6">
+
+      <!-- Sección de explicación del proyecto (todo el texto explicativo incluido) -->
+      <article class="bg-white p-6 rounded shadow-sm">
+        <h2 class="text-2xl font-semibold mb-2">Resumen del caso</h2>
+        <p class="text-sm text-gray-600 mb-4">
+          AgroTech Solutions desarrolla un sistema IoT para monitoreo agrícola (humedad, temperatura, pH).
+          El sistema permite monitoreo en tiempo real, alertas por correo/SMS (simulado), reportes históricos, gestión de insumos y administración de dispositivos.
+        </p>
+
+        <!-- DASHBOARD SIMULADO (RF3) -->
+        <div id="dashboard" class="space-y-4">
+          <h3 class="text-lg font-medium">Dashboard (simulación de RF3)</h3>
+
+          <!-- Tarjetas de métricas -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div class="p-4 bg-white rounded shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm text-gray-500">Humedad</h4>
+                  <div id="humedad-value" class="text-2xl font-bold text-emerald-700">-- %</div>
+                </div>
+                <div class="text-xs text-gray-400">Sensor #A12</div>
+              </div>
+            </div>
+            <div class="p-4 bg-white rounded shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm text-gray-500">Temperatura</h4>
+                  <div id="temp-value" class="text-2xl font-bold text-orange-500">-- °C</div>
+                </div>
+                <div class="text-xs text-gray-400">Sensor #B05</div>
+              </div>
+            </div>
+            <div class="p-4 bg-white rounded shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="text-sm text-gray-500">pH</h4>
+                  <div id="ph-value" class="text-2xl font-bold text-indigo-600">--</div>
+                </div>
+                <div class="text-xs text-gray-400">Sensor #C09</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini-gráfico (simulado con barra simple) -->
+          <div class="bg-white p-4 rounded shadow-sm">
+            <h4 class="text-sm text-gray-600 mb-2">Mini-gráfica (últimos 10 puntos)</h4>
+            <div id="mini-chart" class="h-24 flex items-end gap-1">
+              <!-- Barras generadas por JS -->
+            </div>
+            <p class="text-xs text-gray-500 mt-2">Actualización automática cada 6 segundos (simulación).</p>
+            <p class="text-xs text-gray-400 mt-1">Última actualización: <span id="last-update">—</span></p>
+          </div>
+        </div>
+
+        <!-- SENSORES (RF2) -->
+        <div id="sensores" class="mt-6">
+          <h3 class="text-lg font-medium">Sensores (RF2) — CRUD simulado</h3>
+          <form id="sensor-form" class="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">
+            <div>
+              <label class="text-xs text-gray-600">ID sensor</label>
+              <input id="sensor-id" class="w-full p-2 border rounded focus-ring" required aria-label="ID sensor"/>
+            </div>
+            <div>
+              <label class="text-xs text-gray-600">Tipo</label>
+              <select id="sensor-type" class="w-full p-2 border rounded focus-ring">
+                <option value="humedad">Humedad</option>
+                <option value="temperatura">Temperatura</option>
+                <option value="ph">pH</option>
+              </select>
+            </div>
+            <div>
+              <button class="w-full bg-emerald-600 text-white p-2 rounded" id="sensor-save">Agregar / Actualizar</button>
+            </div>
+          </form>
+
+          <div class="mt-4">
+            <h4 class="text-sm text-gray-600">Lista de sensores registrados (simulado, localStorage)</h4>
+            <ul id="sensor-list" class="mt-2 space-y-2 text-sm"></ul>
+          </div>
+        </div>
+
+        <!-- ALERTAS (RF4) -->
+        <div id="alertas" class="mt-6">
+          <h3 class="text-lg font-medium">Alertas (RF4) — Simulación de envío</h3>
+          <p class="text-sm text-gray-600">Configura un umbral de pH y prueba la simulación de envío por email/SMS (simulado).</p>
+
+          <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2 items-center">
+            <div>
+              <label class="text-xs text-gray-600">Umbral pH</label>
+              <input id="umbral-ph" type="number" step="0.1" value="6.5" class="w-full p-2 border rounded focus-ring" />
+            </div>
+            <div>
+              <label class="text-xs text-gray-600">Email (simulado)</label>
+              <input id="alert-email" type="email" value="productor@ejemplo.com" class="w-full p-2 border rounded focus-ring" />
+            </div>
+            <div>
+              <button id="check-alert" class="w-full bg-red-600 text-white p-2 rounded">Simular comprobación</button>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h4 class="text-sm text-gray-600">Historial de alertas (simulado)</h4>
+            <ul id="alert-history" class="mt-2 text-xs space-y-1"></ul>
+          </div>
+
+          <div id="toast-area" class="fixed top-6 right-6 z-50"></div>
+        </div>
+
+        <!-- REPORTES (RF5) -->
+        <div id="reportes" class="mt-6">
+          <h3 class="text-lg font-medium">Reportes históricos (RF5)</h3>
+          <p class="text-sm text-gray-600">Seleccione un rango de fechas y genere un PDF/Excel simulado (la generación usa Blob y descarga local).</p>
+
+          <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
+            <input id="fecha-desde" type="date" class="p-2 border rounded focus-ring" />
+            <input id="fecha-hasta" type="date" class="p-2 border rounded focus-ring" />
+            <div class="flex gap-2">
+              <button id="gen-pdf" class="bg-sky-600 text-white p-2 rounded">Generar PDF (simulado)</button>
+              <button id="gen-xlsx" class="bg-emerald-600 text-white p-2 rounded">Generar Excel (simulado)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MULTIUSUARIO (RF6) -->
+        <div id="multiusuario" class="mt-6 bg-gray-50 p-4 rounded">
+          <h3 class="text-lg font-medium">Multiusuario (RF6) — Simulación</h3>
+          <p class="text-sm text-gray-600">Al cambiar el rol en el header se mostrará/ocultará funcionalidad según permisos (admin, técnico, productor). Si está autenticado, el rol puede coincidir con el del usuario.</p>
+        </div>
+
+        <!-- USUARIOS / REGISTRO (RF1) -->
+        <div id="usuarios" class="mt-6">
+          <h3 class="text-lg font-medium">Usuarios y Parcelas (RF1)</h3>
+          <p class="text-sm text-gray-600">Registro y autenticación: use el botón <strong>Login / Registro</strong> en el header para crear cuentas. Los usuarios se guardan en localStorage (simulación).</p>
+
+          <div class="mt-3">
+            <h4 class="text-sm text-gray-600">Usuarios registrados (simulado)</h4>
+            <ul id="user-list" class="mt-2 text-sm space-y-1"></ul>
+          </div>
+        </div>
+
+        <!-- INSUMOS (RF5 - gestión insumos) -->
+        <div id="insumos" class="mt-6">
+          <h3 class="text-lg font-medium">Insumos (RF5) — Gestión simulada</h3>
+          <form id="supply-form" class="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">
+            <div>
+              <label class="text-xs text-gray-600">Nombre insumo</label>
+              <input id="supply-name" class="w-full p-2 border rounded focus-ring" required aria-label="Nombre insumo"/>
+            </div>
+            <div>
+              <label class="text-xs text-gray-600">Cantidad</label>
+              <input id="supply-qty" type="number" min="0" class="w-full p-2 border rounded focus-ring" />
+            </div>
+            <div>
+              <button class="w-full bg-amber-600 text-white p-2 rounded" id="supply-save">Agregar / Actualizar</button>
+            </div>
+          </form>
+
+          <div class="mt-4">
+            <h4 class="text-sm text-gray-600">Lista de insumos</h4>
+            <ul id="supply-list" class="mt-2 text-sm space-y-1"></ul>
+          </div>
+        </div>
+
+        <!-- CHECKLIST ACCESIBILIDAD -->
+        <div class="mt-6">
+          <h3 class="text-lg font-medium">Checklist de accesibilidad</h3>
+          <ul class="mt-2 text-sm list-disc pl-5">
+            <li>Contraste suficiente (elementos principales). ✅</li>
+            <li>Foco visible en inputs (clase <code>focus-ring</code>). ✅</li>
+            <li>Etiquetas y <code>aria-label</code> en controles importantes. ✅</li>
+          </ul>
+        </div>
+
+        <!-- MERMAID DIAGRAMAS (incluir también en el HTML para que el profesor vea) -->
+        <div class="mt-6">
+          <h3 class="text-lg font-medium">Diagramas (Mermaid)</h3>
+          <div class="prose">
+            <h4>Arquitectura cliente-servidor</h4>
+            <div class="rounded p-2 bg-white"><pre class="language-mermaid"><code>
+flowchart LR
+  Sensor --> Gateway
+  Gateway --> Broker
+  Broker --> Backend
+  Backend --> DB
+  Backend --> Notifier
+  Frontend <-->|WebSocket| Backend
+            </code></pre></div>
+
+            <h4>Casos de uso (ejemplo RF1)</h4>
+            <div class="rounded p-2 bg-white"><pre class="language-mermaid"><code>
+usecaseDiagram
+actor Usuario
+Usuario --> (Registrarse)
+Usuario --> (Iniciar sesión)
+            </code></pre></div>
+          </div>
+        </div>
+
+      </article>
+
+      <!-- SECCIÓN: Hosting y QR (Sección 9 resumida aquí) -->
+      <article class="bg-white p-6 rounded shadow-sm" id="hosting">
+        <h3 class="font-medium text-lg">Hosting gratuito (resumen)</h3>
+        <ol class="list-decimal pl-5 text-sm">
+          <li><strong>GitHub Pages</strong> — Repositorio y GitHub Pages para sitios estáticos.</li>
+          <li><strong>Netlify</strong> — Deploy automático desde repo + funciones serverless.</li>
+          <li><strong>Vercel</strong> — Deploy y CDN para aplicaciones estáticas y JAMstack.</li>
+        </ol>
+        <p class="text-xs text-gray-500 mt-2">Ver instrucciones detalladas en la sección 9 del informe.</p>
+
+        <h4 class="mt-4">QR (SVG editable)</h4>
+        <!-- SVG QR que referencia servicio externo (reemplazar URL_FINAL por la URL real) -->
+        <svg id="svg-qr" width="140" height="140" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="QR del proyecto">
+          <!-- Imagen QR externa generada por api.qrserver.com (reemplazar URL_FINAL por la URL final) -->
+          <image href="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=URL_FINAL" width="200" height="200" />
+        </svg>
+        <p class="text-xs text-gray-500 mt-2">Instrucción: Reemplazar <code>URL_FINAL</code> en el href por su URL de despliegue para que el QR cargue correctamente.</p>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-white mt-8 py-4">
+    <div class="max-w-6xl mx-auto px-4 text-sm text-gray-500">
+      Entrega para AgroTech Solutions — Estudiante: Andrey Llanos • ADS SENA • 30-08-2025
+    </div>
+  </footer>
+
+  <!-- MODAL AUTH -->
+  <div id="auth-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-40">
+    <div class="bg-white rounded p-4 w-full max-w-xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-semibold">Login / Registro (simulación)</h3>
+        <button id="auth-close" class="text-sm px-2 py-1">Cerrar</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- LOGIN -->
+        <div>
+          <h4 class="font-medium">Iniciar sesión</h4>
+          <form id="login-form" class="space-y-2">
+            <input id="login-email" type="email" placeholder="Email" class="w-full p-2 border rounded focus-ring" required />
+            <input id="login-pass" type="password" placeholder="Contraseña" class="w-full p-2 border rounded focus-ring" required />
+            <div class="flex gap-2">
+              <button class="bg-emerald-600 text-white px-3 py-2 rounded" type="submit">Ingresar</button>
+              <button id="btn-fill-demo" type="button" class="bg-gray-100 px-3 py-2 rounded text-sm">Demo rápido</button>
+            </div>
+            <p class="text-xs text-gray-500">(Simulación: datos en localStorage)</p>
+          </form>
+        </div>
+
+        <!-- REGISTER -->
+        <div>
+          <h4 class="font-medium">Registrar nuevo usuario</h4>
+          <form id="register-form" class="space-y-2">
+            <input id="reg-name" placeholder="Nombre" class="w-full p-2 border rounded focus-ring" required />
+            <input id="reg-email" placeholder="Email" type="email" class="w-full p-2 border rounded focus-ring" required />
+            <input id="reg-pass" placeholder="Contraseña" type="password" class="w-full p-2 border rounded focus-ring" required />
+            <input id="reg-farm" placeholder="Nombre finca / parcela" class="w-full p-2 border rounded focus-ring" />
+            <label class="text-xs">Rol</label>
+            <select id="reg-role" class="w-full p-2 border rounded focus-ring">
+              <option value="productor">Productor</option>
+              <option value="tecnico">Técnico</option>
+              <option value="admin">Administrador</option>
+            </select>
+            <div class="flex gap-2">
+              <button class="bg-amber-600 text-white px-3 py-2 rounded" type="submit">Registrar</button>
+            </div>
+            <p class="text-xs text-gray-500">Se guardará en localStorage para la demo.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="main.js" defer></script>
+</body>
+</html>s

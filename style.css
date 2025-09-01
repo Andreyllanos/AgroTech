@@ -1,0 +1,20 @@
+:root { --accent: #1F7A4C; }
+.focus-ring:focus { outline: 3px solid rgba(31,122,76,0.25); outline-offset: 2px; }
+/* Tiny toast animation */
+.fade-in { animation: fadeIn .28s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-6px);} to { opacity:1; transform:none; } }
+
+/* Evidence badges (small) */
+.rf-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rf-ok { background: rgba(34,197,94,0.12); color: #16a34a; }
+.rf-nok { background: rgba(239,68,68,0.08); color: #dc2626; }
+
+/* Auth modal helper */
+#auth-modal { transition: opacity .15s ease; }
+#auth-modal.show { display: flex; }
